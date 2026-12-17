@@ -1,0 +1,201 @@
+---
+title: "Building a Monitoring Dashboard for Clinical Research"
+description: "Monitoring longitudinal wearable data collection and quality."
+author: "Jun Ha Chang"
+date: "2026-12-11"
+categories: [Dashboard, R Shiny, RWD, Wearable, Sleep]
+
+format:
+  html:
+    toc: true
+    toc-location: left
+    toc-title: "In this post"
+    toc-depth: 2
+    code-fold: false
+    code-tools: true
+    code-summary: "Show code"
+    code-overflow: wrap
+    
+execute:
+  warning: false
+  message: false
+---
+
+```{r, hide = TRUE}
+#| label: setup 
+#| include: false
+#| echo: false
+#| warning: false
+#| message: false 
+#| 
+library(tidyverse)
+library(lubridate)
+library(bslib)
+```
+
+
+If your study involves a short, one-time data collection session, monitoring data collection and identifying missing data may be relatively straightforward. However, many studies now collect continuous, real-world data from wearable devices over weeks, months, or even years. Long-term wearable monitoring creates a practical problem: **How do we know whether the data are actually being collected as expected?**
+
+In longitudinal studies, participants enroll at different times, contributes different amounts of data, occasionally stop wearing or syncing their devices, and may produce records that do not meet quality criteria. These challenges are very important when collecting wearable data remotely in real-world settings. Unlike in a controlled laboratory setting, researchers have less direct control over data collection and may not be able to identify or address problems immediately.
+
+In my experience, I have often seen cases where lots of time, effort, and money where invested in building study procedures, recruiting participants, and purchasing wearable deices, only to discover at the end of data collection that very little usable data had been collected.
+
+
+```{mermaid}
+flowchart TD
+    A[Participant master file] --> C[Data preparation]
+    B[Nightly wearable sleep file] --> C
+    C --> D[Study-level summaries]
+    C --> E[Participant-level alert logic]
+    D --> F[Page 1: Study Status]
+    E --> G[Page 2: Data Quality Alerts]
+
+```
+
+
+This is why monitoring data collection and quality in real time, or at least on a regular basis (e.g., weekly), is particularly important. Early identification of data collection problems provides an opportunity to intervene before more data are lost.
+
+In this post, I will demonstrate the essential features of a dashboard designed to monitor longitudinal wearable sleep data, using a hypothetical study and synthetic data.
+
+Since this blog does not host interactive R Shiny applications, I will use screenshots to demonstrate the dashboard. The complete source code and synthetic datasets are available on my GitHub repository. Feel free to reuse ro adapt the code for your own research projects.
+
+# Example Study and Dashboard
+
+Suppose we are conducting a longitudinal observational study in which participants are recruited gradually over 12 months and asked to wear a wrist-based wearable device for six months to monitor their sleep.
+
+Because participants enroll at different times, they may be at different stages of the study on any given date: screened, enrolled, actively participating, completed, or withdrawn. Consequently, the amount of wearable data expected from each participant varies depending on their monitoring period and current study status.
+
+Given this study design, the research team needs to address two main questions:
+
+-   **Study Status**: Is the study collecting wearable data as expected?
+-   **Data Quality Alerts:** Which participants require attention due to missing or insufficient wearable data?
+
+Based on these questions, I designed a dashboard with two corresponding pages.
+
+Although this example uses synthetic data, the dashboard design and monitoring logic draw on my extensive research experience in collecting, processing, validating, and analyzing longitudinal wearable and real-world data, particularly in aging and neurodegenerative populations.
+
+```{r, hide = TRUE}
+# Read data 
+dat.p <- read.csv("../../data/dashboard_participants.csv", stringsAsFactors = FALSE)
+
+dat.s <- read.csv("../../data/dashboard_sleep_nightly.csv", stringsAsFactors = FALSE)
+```
+
+# Study Status
+
+![Study Status dashboard.](./page1.jpeg){#fig-study-status width="100%"}
+
+The main page provides a high-level overview of the current study status and data collection progress. I organized this page into three sections, each addressing a different question:
+
+-   **Participant Status Summary**: where are we in the study?
+
+-   **Wearable Data Summary**: Are we collecting data as expected?
+
+-   **Data Collection Progress**: How did we get here?
+
+## Participant Status Summary
+
+This section summarizes the number of participants at each study stage: screend, enrolled, active, withdrawn, and completed.
+
+![](./page1a.png){#fig-participant-status width="100%" fig-align="center"}
+
+**Potential Flags and Action Items**: If enrollment is below the recruitment target, the research team may need to adjust its recruitment strategy. If withdrawals are unexpectedly high, the team may need to review the reasons for withdrawal (e.g., long travel distances to the study site, participant burden, or device discomfort, etc.).
+
+## Wearable Data Summary
+
+This section summarizes three key metrics:
+
+-   **Expected Nights**: Nights for which wearable data were expected.
+
+-   **Collected Nights**: Nights for which wearable data were received.
+
+-   **Valid Nights**: Collected nights that met predefined quality criteria.
+
+![](./page1b.png){width="100%" fig-align="center"}
+
+Distinguishing between collected and valid nights helps identify two different sources of data loss.
+
+**Potential Flags and Action Items**: A large gap between expected and collected nights may warrant checking participants adherence or device synchronization. A large gap between collected and valid nights may warrant reviewing device wear time or data qulaity criteria.
+
+## Data Collection Progress
+
+While the previous two sections provides a snapshot of the current status, this section shows how data collection has progressed over time.
+
+![Interactive data collection progress plot with daily counts displayed on hover.](./page1c.png){#fig-collection-progress width="100%" fig-align="center"}
+
+The interactive plot allows users to zoom into a specific period and hover over individual data points to examine daily counts of expected, collected, and valid nights. As shown in below, on August 3, 2026, 172 of the 214 expected nights were collected, and 164 met the predefined quality criteria.
+
+**Potential Flags and Action Items**: A sudden decrease in collected nights while expected nights remain stable may warrant checking device synchronization or data transfer issues. A persistent or widening gap may warrant reviewing participant adherence and identifying participants who require follow-up (see next page!)
+
+# Data Quality Alerts
+
+While the first page provides a study-level overview, the second page focuses on identifying individual participants who require attention.
+
+I organized this page into three sections:
+
+-   **Filters**: Which participants do we want to monitor?
+
+-   **Alert Summary**: How many participants meet predefined alert criteria?
+
+-   **Participant Detail**: Who requires attention, and why?
+
+## Filters
+
+Users can filter the dashboard by current study status and/or participant ID. By default, the dashboard display active participants, as data collection problems among these participants may still be addressed during the study.
+
+## Alert Summary
+
+The alert cards provide a quick overview of how many participants currently meet each predefined monitoring criterion.
+
+![Alert summary cards showing the number of participants with recent or cumulative data quality issues.](./page2a.png){width="100%" fig-align="center"}
+
+In this example, I defined three alert categories:
+
+-   Red: No wearable data were collected in the last 7 days.
+
+-   Orange: Fewer than 4 valid nights in the last 7 days.
+
+-   Yellow: Fewer than 14 cumulative valid nights.
+
+The purpose of these alerts is not to diagnose the cause of the problem, but to quickly identify participants who may need follow-up.
+
+**Potential Flags and Action Items**
+
+-   A red alert may warrant checking whether the device stopped syncing or whther participant stopped wearing it. The research team need to make immediate action like contacting to the participant or closely monitoring their wearable data for following days.
+
+-   An orange alert may indicate inconsistent wear or partial adherence.
+
+-   A yellow alert may indicate that the participant still has limited usable data and may need closer monitoring.
+
+## Participant Detail
+
+The alert cards how how many participants meed each criterion, but the participant detail table shows who they are and why they were flagged.
+
+![Participant detail table showing who requires follow-up and why.](./page2b.png){width="100%" fig-align="center"}
+
+This table includes:
+
+-   Participant ID
+
+-   Current Status
+
+-   Primary Alert
+
+-   Last Valid Night
+
+-   Valid Nights (Last 7 Days)
+
+-   Cumulative Valid Nights
+
+In this example, the table is filtered to show participants with insufficient recent data. This helps the research team quickly identify which active participants may need follow-up.
+
+For example, participant P014 had only 1 valid night in the last 7 days, although the participant has 76 cumulative valid nights overall. This pattern suggests that the main issue is recent data loss rather than a long-term lack of data. In contrast, participant P034 had only 2 valid nights in the last 7 days and only 8 cumulative valid nights, suggesting both a recent and an ongoing data collection problem.
+
+**Potential Flags and Action items:** If a participant has low recent valid nights but many cumulative valid nights, the team may want to check for a recent interruption in wear or syncing. If both recent and cumulative valid nights are low, the team many need to follow up more closely, review adherence, or provide additional support.
+
+## Source Code and Data
+
+The complete R Shiny application and synthetic datasets are available on my [GitHub repository](https://github.com/junhachang/wearable-data-monitoring-dashboard).
+
+Feel free to explore, reuse, or adapt the code for your own
+research projects.

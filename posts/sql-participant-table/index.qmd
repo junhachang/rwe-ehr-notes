@@ -199,7 +199,6 @@ The `encounters` table also contains multiple records per patient, with each row
 >
 > You *can* build the entire cohort in one SQL query. I usually don't.\
 > Instead, I create one intermediate cohort at a time and check that everything looks reasonable before moving on. It takes a few extra lines of SQL, but it makes debugging much easier and real-world data almost always give you something unexpected to debug.
->
 
 # Step 1. Create the sleep disorder cohort
 
