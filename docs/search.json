@@ -51,9 +51,9 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Insights in Real-World Data",
+    "title": "Notes from Working with Real-World Data",
     "section": "",
-    "text": "Building a Monitoring Dashboard for Clinical Research\n\n\n\n\n\n\nDashboard\n\n\nR Shiny\n\n\nRWD\n\n\nWearable\n\n\nSleep\n\n\n\nMonitoring longitudinal wearable data collection and quality.\n\n\n\n\n\nDec 11, 2026\n\n\nJun Ha Chang\n\n\n\n\n\n\n\n\n\n\n\n\nCohort Feasibility Assessment\n\n\n\n\n\n\nSQL\n\n\nEHR\n\n\nR\n\n\nRWE\n\n\n\nA reproducible SQL walkthrough for defining an index date, applying eligilbity criteria, tracking cohort attrition, and summarizing a synthetic sleep disorders-Alzheimer’s disease cohort\n\n\n\n\n\nAug 11, 2026\n\n\nJun Ha Chang\n\n\n\n\n\n\n\n\n\n\n\n\nDuplicate Records in EHR Data\n\n\n\n\n\n\nEHR\n\n\n\n\n\n\n\n\n\nJun 26, 2026\n\n\n\n\n\n\nNo matching items"
+    "text": "Order By\n       Default\n         \n          Title\n        \n         \n          Date - Oldest\n        \n         \n          Date - Newest\n        \n         \n          Author\n        \n     \n  \n    \n      \n      \n    \n\n\n\n\n\n\n\n\n\n\nBuilding a Monitoring Dashboard for Clinical Research\n\n\n\n\n\n\nDashboard\n\n\nR Shiny\n\n\nRWD\n\n\nWearable\n\n\nSleep\n\n\n\nMonitoring longitudinal wearable data collection and quality.\n\n\n\n\n\nDec 11, 2026\n\n\nJun Ha Chang\n\n\n\n\n\n\n\n\n\n\n\n\nCohort Feasibility Assessment\n\n\n\n\n\n\nSQL\n\n\nEHR\n\n\nR\n\n\nRWE\n\n\n\nA reproducible SQL walkthrough for defining an index date, applying eligilbity criteria, tracking cohort attrition, and summarizing a synthetic sleep disorders-Alzheimer’s disease cohort\n\n\n\n\n\nAug 11, 2026\n\n\nJun Ha Chang\n\n\n\n\n\n\n\n\n\n\n\n\nDuplicate Records in EHR Data\n\n\n\n\n\n\nEHR\n\n\n\n\n\n\n\n\n\nJun 26, 2026\n\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/before-modeling-ehr-data/index.html",
