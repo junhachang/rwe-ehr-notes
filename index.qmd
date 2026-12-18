@@ -1,5 +1,6 @@
 ---
-title: "Insights and Reflections on Real-World Data"
+title: "Notes from Working with Real-World Data"
+subtitle: "Sharing practical experiences, discoveries, and lessons learned from working with real-world data."
 listing:
   contents: posts
   sort: "date desc"
